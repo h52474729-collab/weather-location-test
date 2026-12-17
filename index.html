@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>제나의 위치 기반 날씨</title>
+  <title>제나의 위치 기반 기상·지구관측 플랫폼</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="theme-day-clear">
@@ -20,8 +20,8 @@
       <div class="brand">
         <span class="brand-dot" aria-hidden="true"></span>
         <div>
-          <h1 class="brand-title">제나의 날씨</h1>
-          <p class="brand-sub">브라우저 위치 기반 실시간 기상 서비스</p>
+          <h1 class="brand-title">제나의 날씨 · 지구관측</h1>
+          <p class="brand-sub">백엔드 SQLite 적재 · 브라우저 위치 기반 플랫폼</p>
         </div>
       </div>
 
@@ -50,11 +50,28 @@
           <span>내 위치</span>
         </button>
 
+        <button type="button" class="btn btn-ghost" id="syncBtn" title="백엔드 데이터 강제 재수집 및 DB 적재">
+          재수집
+        </button>
+
         <button type="button" class="btn btn-ghost" id="unitToggleBtn" aria-label="온도 단위 전환">
           °C
         </button>
       </div>
     </header>
+
+    <!-- Backend Connection & DB Stats Strip -->
+    <section class="backend-bar card" aria-label="백엔드 연결 상태">
+      <div class="backend-left">
+        <span class="status-pill" id="dataModeBadge">연결 확인 중...</span>
+        <span class="cache-pill" id="cacheStatusBadge">--</span>
+      </div>
+      <div class="backend-stats" id="dbStatsSummary">
+        <span>적재 지역 <strong id="statLocations">-</strong></span>
+        <span>스냅샷 <strong id="statSnapshots">-</strong></span>
+        <span>지진 데이터 <strong id="statQuakes">-</strong></span>
+      </div>
+    </section>
 
     <!-- Status / Error / Quick Fallback Bar -->
     <section class="status-banner hidden" id="statusBanner" aria-live="polite">
@@ -63,6 +80,7 @@
         <button type="button" class="chip" data-lat="37.5665" data-lon="126.9780" data-name="서울특별시">서울</button>
         <button type="button" class="chip" data-lat="35.1796" data-lon="129.0756" data-name="부산광역시">부산</button>
         <button type="button" class="chip" data-lat="33.4996" data-lon="126.5312" data-name="제주시">제주</button>
+        <button type="button" class="chip" data-lat="36.3504" data-lon="127.3845" data-name="대전광역시">대전</button>
         <button type="button" class="chip" data-lat="35.6762" data-lon="139.6503" data-name="도쿄">도쿄</button>
         <button type="button" class="chip" data-lat="40.7128" data-lon="-74.0060" data-name="뉴욕">뉴욕</button>
       </div>
@@ -73,10 +91,10 @@
       <!-- Loading Skeleton -->
       <section class="loading-state" id="loadingState">
         <div class="spinner" aria-hidden="true"></div>
-        <p id="loadingText">현재 위치와 날씨 정보를 불러오는 중입니다...</p>
+        <p id="loadingText">백엔드 데이터와 현재 위치를 불러오는 중입니다...</p>
       </section>
 
-      <!-- Weather Content (hidden until loaded) -->
+      <!-- Weather Content -->
       <div class="weather-content hidden" id="weatherContent">
         <!-- Hero Card -->
         <section class="card hero-card">
@@ -84,6 +102,7 @@
             <div class="location-row">
               <span class="badge-gps" id="locationSourceBadge">GPS 위치</span>
               <span class="coords-pill" id="coordsText">--</span>
+              <span class="coords-pill" id="elevationText">고도 -- m</span>
             </div>
             <h2 class="location-name" id="locationName">위치 확인 중</h2>
             <p class="updated-at" id="updatedAt">--</p>
@@ -104,7 +123,7 @@
         </section>
 
         <!-- Key Metrics Grid -->
-        <section class="metrics-grid" aria-label="상세 기상 지표">
+        <section class="metrics-grid" aria-label="상세 기상 및 대기질 지표">
           <article class="card metric-card">
             <span class="metric-label">체감 온도</span>
             <strong class="metric-value" id="feelsLike">--°</strong>
@@ -124,8 +143,8 @@
           </article>
 
           <article class="card metric-card">
-            <span class="metric-label">미세먼지 (PM2.5)</span>
-            <strong class="metric-value" id="airQuality">--</strong>
+            <span class="metric-label">대기질 (PM2.5 / PM10)</span>
+            <strong class="metric-value metric-value-sm" id="airQuality">--</strong>
             <span class="metric-sub" id="airQualitySub">--</span>
           </article>
 
@@ -159,11 +178,55 @@
           </div>
           <div class="daily-list" id="dailyList"></div>
         </section>
+
+        <!-- Two-Column Backend Data Panels -->
+        <section class="two-col-grid">
+          <!-- Saved DB Locations -->
+          <section class="card section-card">
+            <div class="section-header">
+              <h3>DB 적재 지역 현황</h3>
+              <span class="section-hint">클릭 시 즉시 조회</span>
+            </div>
+            <div class="saved-locations-grid" id="savedLocations"></div>
+          </section>
+
+          <!-- USGS Earthquakes -->
+          <section class="card section-card">
+            <div class="section-header">
+              <h3>실시간 지진 관측 (USGS)</h3>
+              <span class="section-hint">규모 M2.5+ · 현재 위치 기준 거리</span>
+            </div>
+            <div class="quake-list" id="quakeList"></div>
+          </section>
+        </section>
+
+        <!-- Snapshot History & ETL Logs -->
+        <section class="two-col-grid">
+          <section class="card section-card">
+            <div class="section-header">
+              <h3>이 지역 관측 스냅샷 이력</h3>
+              <span class="section-hint">SQLite 적재 기록</span>
+            </div>
+            <div class="history-list" id="historyList"></div>
+          </section>
+
+          <section class="card section-card">
+            <div class="section-header">
+              <h3>데이터 수집(ETL) 로그</h3>
+              <span class="section-hint">공식 오픈API 적재 상태</span>
+            </div>
+            <div class="log-list" id="ingestionLogs"></div>
+          </section>
+        </section>
       </div>
     </main>
 
     <footer class="footer">
-      <p>기상 데이터: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · 브라우저 Geolocation API 기반</p>
+      <p>
+        무인증 공식 데이터 소스:
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo (기상·대기질·고도)</a> ·
+        <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener noreferrer">USGS (실시간 지진)</a>
+      </p>
     </footer>
   </div>
 

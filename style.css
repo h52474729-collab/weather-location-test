@@ -766,6 +766,212 @@ body {
 }
 
 /* Footer */
+.backend-bar {
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.backend-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-pill,
+.cache-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.status-pill {
+  background: rgba(52, 211, 153, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #d1fae5;
+}
+
+.status-pill.is-fallback {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fef3c7;
+}
+
+.cache-pill {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+}
+
+.backend-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.backend-stats strong {
+  color: var(--text-main);
+  margin-left: 3px;
+}
+
+.two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.saved-locations-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.loc-chip-card {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-main);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.loc-chip-card:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.35);
+  transform: translateY(-1px);
+}
+
+.loc-chip-card.is-active {
+  background: rgba(125, 211, 252, 0.2);
+  border-color: rgba(125, 211, 252, 0.5);
+}
+
+.loc-chip-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.loc-chip-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.loc-chip-temp {
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.loc-chip-meta {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+}
+
+.quake-list,
+.history-list,
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.quake-item,
+.history-item,
+.log-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 0.84rem;
+}
+
+.quake-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mag-badge {
+  flex-shrink: 0;
+  min-width: 48px;
+  text-align: center;
+  padding: 4px 7px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: rgba(52, 211, 153, 0.22);
+  color: #d1fae5;
+}
+
+.mag-badge.is-mod {
+  background: rgba(251, 191, 36, 0.24);
+  color: #fef3c7;
+}
+
+.mag-badge.is-high {
+  background: rgba(239, 68, 68, 0.3);
+  color: #fee2e2;
+}
+
+.quake-place {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quake-meta,
+.history-meta,
+.log-meta {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.log-status {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: rgba(52, 211, 153, 0.22);
+  color: #d1fae5;
+}
+
+.log-status.is-error {
+  background: rgba(239, 68, 68, 0.28);
+  color: #fee2e2;
+}
+
+.empty-note {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  padding: 12px 4px;
+}
+
 .footer {
   text-align: center;
   font-size: 0.8rem;
@@ -807,6 +1013,14 @@ body {
 
   .metrics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .two-col-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .saved-locations-grid {
+    grid-template-columns: 1fr;
   }
 
   .day-row {
