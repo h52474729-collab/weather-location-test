@@ -3,3 +3,4 @@ backend/data/*.db-wal
 backend/data/*.db-shm
 backend/__pycache__/
 *.pyc
+.vercel/

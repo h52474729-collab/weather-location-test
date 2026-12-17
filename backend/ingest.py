@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 import urllib.parse
 import urllib.request
@@ -221,6 +222,8 @@ def search_cities_upstream(query: str) -> list[dict[str, Any]]:
 
 def export_static_snapshot() -> None:
     """Export current SQLite records into data/snapshot.json for static hosting fallback."""
+    if os.environ.get("VERCEL"):
+        return
     STATIC_SNAPSHOT_PATH.parent.mkdir(parents=True, exist_ok=True)
     default_city = db.get_latest_snapshot(37.5665, 126.9780)
     snapshot = {
