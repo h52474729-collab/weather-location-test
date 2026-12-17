@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 import urllib.parse
 from http import HTTPStatus
@@ -22,14 +23,18 @@ import ingest  # noqa: E402
 import server  # noqa: E402
 
 SNAPSHOT_PATH = ROOT_DIR / "data" / "snapshot.json"
+BUNDLED_DB_PATH = BACKEND_DIR / "data" / "weather.db"
 _bootstrapped = False
 
 
 def bootstrap_tmp_db() -> None:
-    """Seed ephemeral /tmp SQLite on cold start from bundled snapshot.json."""
+    """Seed ephemeral /tmp SQLite on cold start from bundled DB or snapshot.json."""
     global _bootstrapped
     if _bootstrapped:
         return
+    if not db.DB_PATH.exists() and BUNDLED_DB_PATH.exists():
+        db.DATA_DIR.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(BUNDLED_DB_PATH, db.DB_PATH)
     db.init_db()
     stats = db.get_db_stats()
     if stats["locations_count"] == 0 and SNAPSHOT_PATH.exists():
@@ -95,7 +100,7 @@ class handler(server.WeatherRequestHandler):
         if path.startswith("/api/"):
             self.handle_api_get(path, qs)
             return
-        self.send_json({"error": "Not found", "path": path}, status=HTTPStatus.NOT_FOUND)
+        self.handle_static(path)
 
     def do_POST(self) -> None:
         bootstrap_tmp_db()
